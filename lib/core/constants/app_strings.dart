@@ -70,4 +70,60 @@ class AppStrings {
   static const notAvailableTitle = 'This update is no longer available';
   static const notAvailableMessage = 'It may have been deleted.';
   static const backToPlanner = 'Back to planner';
+
+  // Add / edit form
+  static const editUpdate = 'Edit update';
+  static const close = 'Close';
+  static const titleLabel = 'Title *';
+  static const titleHint = 'e.g. Quiz 03';
+  static const subjectLabel = 'Subject *';
+  static const subjectHint = 'Choose a subject';
+  static const typeLabel = 'Type *';
+  static const dueDateLabel = 'Due date *';
+  static const dueDateHint = 'Pick a date';
+  static const dueTimeLabel = 'Time *';
+  static const dueTimeHint = 'Pick a time';
+  static const detailsFieldLabel = 'Details (optional)';
+  static const detailsHint = 'Topics, room, instructions';
+  static const sourceFieldLabel = 'Source (optional)';
+  static const sourceHint = 'Where did you see this?';
+  static const saveUpdate = 'Save update';
+  static const sourceSuggestions = [
+    'Google Classroom',
+    'WhatsApp group',
+    'In class',
+    'Notice board',
+  ];
+
+  static const titleRequired = 'Add a title (at least 3 characters)';
+  static const titleTooLong = 'Keep the title under 80 characters';
+  static const subjectRequired = 'Choose a subject';
+  static const typeRequired = 'Choose a type';
+  static const dateRequired = 'Pick a due date';
+  static const timeRequired = 'Pick a time';
+  static const detailsTooLong = 'Keep details under 500 characters';
+  static const sourceTooLong = 'Keep the source under 60 characters';
+
+  // Messages and actions
+  static const updateAdded = 'Update added';
+  static const updateSaved = 'Update saved';
+  static const updateDeleted = 'Update deleted';
+  static const undo = 'Undo';
+  static const saveFailed = 'Could not save. Please try again.';
+  static const deleteFailed = 'Could not delete. Please try again.';
+  static const deleteTitle = 'Delete this update?';
+  static const deleteMessage = 'Your classmates will no longer see it.';
+  static const cancel = 'Cancel';
+  static const delete = 'Delete';
+  static const editTooltip = 'Edit';
+  static const deleteTooltip = 'Delete';
+  static const notOwnerTitle = 'You cannot edit this update';
+  static const notOwnerMessage = 'You can only edit updates you added.';
+
+  // Guest mode
+  static const guestBanner = 'Demo data. Sign in to see your class.';
+  static const guestSheetTitle = 'Sign in to add updates';
+  static const guestSheetMessage =
+      'Only signed-in classmates can post to the shared planner.';
+  static const notNow = 'Not now';
 }

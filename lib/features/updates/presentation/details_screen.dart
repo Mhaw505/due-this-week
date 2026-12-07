@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/date_helpers.dart';
 import '../../../core/widgets/async_states.dart';
 import '../../../core/widgets/responsive_center.dart';
+import '../../auth/presentation/session_provider.dart';
 import '../domain/class_update.dart';
 import 'updates_providers.dart';
 import 'widgets/update_row.dart';
@@ -22,11 +23,41 @@ class DetailsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final updates = ref.watch(updatesStreamProvider);
+    final session = ref.watch(sessionProvider);
+
+    final current = updates.when<ClassUpdate?>(
+      data: (list) {
+        for (final u in list) {
+          if (u.id == updateId) return u;
+        }
+        return null;
+      },
+      loading: () => null,
+      error: (error, stack) => null,
+    );
+    // Only the student who added the update may edit or delete it.
+    final owned = (current != null && session != null && current.addedByUid == session.uid)
+        ? current
+        : null;
 
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         scrolledUnderElevation: 0,
+        actions: [
+          if (owned != null) ...[
+            IconButton(
+              onPressed: () => context.push(AppRoutes.edit(owned.id)),
+              tooltip: AppStrings.editTooltip,
+              icon: const Icon(Icons.edit_outlined),
+            ),
+            IconButton(
+              onPressed: () => _confirmDelete(context, ref, owned),
+              tooltip: AppStrings.deleteTooltip,
+              icon: const Icon(Icons.delete_outline, color: AppColors.error),
+            ),
+          ],
+        ],
       ),
       body: SafeArea(
         child: ResponsiveCenter(
@@ -58,6 +89,52 @@ class DetailsScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+Future<void> _confirmDelete(
+  BuildContext context,
+  WidgetRef ref,
+  ClassUpdate update,
+) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text(AppStrings.deleteTitle),
+      content: const Text(AppStrings.deleteMessage),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, false),
+          child: const Text(AppStrings.cancel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, true),
+          style: TextButton.styleFrom(foregroundColor: AppColors.error),
+          child: const Text(AppStrings.delete),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true || !context.mounted) return;
+
+  final repository = ref.read(updatesRepositoryProvider);
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    await repository.deleteUpdate(update.id);
+  } catch (error) {
+    messenger.showSnackBar(const SnackBar(content: Text(AppStrings.deleteFailed)));
+    return;
+  }
+  if (!context.mounted) return;
+  context.pop();
+  messenger.showSnackBar(
+    SnackBar(
+      content: const Text(AppStrings.updateDeleted),
+      action: SnackBarAction(
+        label: AppStrings.undo,
+        onPressed: () => repository.saveUpdate(update),
+      ),
+    ),
+  );
 }
 
 class _DetailsBody extends StatelessWidget {

@@ -9,9 +9,11 @@ import '../domain/updates_repository.dart';
 /// Phase 2.5: replace the fake repository with the Firestore one here.
 /// To test the other screen states, change `scenario` to
 /// FakeScenario.empty or FakeScenario.error.
-final updatesRepositoryProvider = Provider<UpdatesRepository>(
-  (ref) => FakeUpdatesRepository(scenario: FakeScenario.normal),
-);
+final updatesRepositoryProvider = Provider<UpdatesRepository>((ref) {
+  final repository = FakeUpdatesRepository(scenario: FakeScenario.normal);
+  ref.onDispose(repository.dispose);
+  return repository;
+});
 
 final updatesStreamProvider = StreamProvider<List<ClassUpdate>>(
   (ref) => ref.watch(updatesRepositoryProvider).watchUpdates(),

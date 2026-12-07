@@ -47,6 +47,9 @@ class DateHelpers {
   static String fullDate(DateTime d) =>
       '${DateFormat('EEE, d MMM').format(d)} · ${time(d)}';
 
+  /// "Wed, 9 Dec 2026"
+  static String pickerDate(DateTime d) => DateFormat('EEE, d MMM y').format(d);
+
   /// "5 Dec"
   static String shortDate(DateTime d) => DateFormat('d MMM').format(d);
 

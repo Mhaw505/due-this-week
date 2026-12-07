@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,18 +8,19 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/responsive_center.dart';
 import '../domain/auth_validators.dart';
+import 'session_provider.dart';
 import 'widgets/auth_mode_switch.dart';
 
 /// Screen 2 in design/index.html: sign in or create an account.
 /// UI only for now. Firebase Authentication is connected in Phase 2.5.
-class AuthScreen extends StatefulWidget {
+class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({super.key});
 
   @override
-  State<AuthScreen> createState() => _AuthScreenState();
+  ConsumerState<AuthScreen> createState() => _AuthScreenState();
 }
 
-class _AuthScreenState extends State<AuthScreen> {
+class _AuthScreenState extends ConsumerState<AuthScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -64,7 +66,10 @@ class _AuthScreenState extends State<AuthScreen> {
 
     FocusScope.of(context).unfocus();
     // Phase 2.5: call Firebase Authentication here.
-    // For now, a valid form just opens the planner placeholder.
+    // For now this signs in a demo student, so ownership can be tested.
+    ref.read(sessionProvider.notifier).signInDemo(
+          name: _isCreate ? _nameController.text.trim() : null,
+        );
     context.go(AppRoutes.planner);
   }
 

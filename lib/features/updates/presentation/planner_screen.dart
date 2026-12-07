@@ -9,6 +9,8 @@ import '../../../core/utils/date_helpers.dart';
 import '../../../core/widgets/app_filter_chip.dart';
 import '../../../core/widgets/async_states.dart';
 import '../../../core/widgets/responsive_center.dart';
+import '../../auth/presentation/require_sign_in.dart';
+import '../../auth/presentation/session_provider.dart';
 import '../domain/class_update.dart';
 import '../domain/update_filters.dart';
 import 'updates_providers.dart';
@@ -43,6 +45,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     final typeFilter = ref.watch(typeFilterProvider);
     final subjectFilter = ref.watch(subjectFilterProvider);
     final updates = ref.watch(weekUpdatesProvider);
+    final isGuest = ref.watch(sessionProvider) == null;
 
     final daysWithUpdates = updates.when(
       data: (list) => {for (final u in list) DateHelpers.dateOnly(u.dueDate)},
@@ -96,6 +99,21 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                         ref.read(subjectFilterProvider.notifier).select(null),
                   ),
                 ],
+                if (isGuest) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.tint,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Text(AppStrings.guestBanner, style: textTheme.bodySmall),
+                  ),
+                ],
                 const SizedBox(height: 4),
                 Expanded(
                   child: updates.when(
@@ -125,7 +143,8 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
         title: AppStrings.emptyTitle,
         message: AppStrings.emptyMessage,
         actionLabel: AppStrings.addAnUpdate,
-        onAction: () => context.push(AppRoutes.add),
+        onAction: () =>
+            requireSignIn(context, ref, () => context.push(AppRoutes.add)),
       );
     }
 

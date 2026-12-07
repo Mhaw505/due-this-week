@@ -1,25 +1,28 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/auth/presentation/require_sign_in.dart';
 import '../constants/app_strings.dart';
 import '../router/app_routes.dart';
 import '../theme/app_colors.dart';
 
 /// Bottom navigation (Planner | + | Subjects) around the main screens.
-class AppShell extends StatelessWidget {
+class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.location, required this.child});
 
   final String location;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final onSubjects = location.startsWith(AppRoutes.subjects);
 
     return Scaffold(
       body: child,
       floatingActionButton: FloatingActionButton(
-        onPressed: () => context.push(AppRoutes.add),
+        onPressed: () =>
+            requireSignIn(context, ref, () => context.push(AppRoutes.add)),
         tooltip: AppStrings.addUpdate,
         shape: const CircleBorder(),
         backgroundColor: AppColors.primary,

@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,7 +8,7 @@ import 'package:due_this_week/features/auth/presentation/auth_screen.dart';
 void main() {
   testWidgets('Empty create-account form shows validation messages',
       (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: AuthScreen()));
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: AuthScreen())));
 
     final button = find.widgetWithText(FilledButton, AppStrings.createAccount);
     await tester.ensureVisible(button);
@@ -22,7 +23,7 @@ void main() {
 
   testWidgets('Sign in mode hides the name and class code fields',
       (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: AuthScreen()));
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: AuthScreen())));
 
     expect(find.text(AppStrings.classCodeLabel), findsOneWidget);
 

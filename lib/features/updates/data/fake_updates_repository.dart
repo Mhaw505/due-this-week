@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../../core/utils/date_helpers.dart';
 import '../domain/class_update.dart';
 import '../domain/updates_repository.dart';
@@ -5,14 +7,18 @@ import '../domain/updates_repository.dart';
 /// Which situation the fake repository pretends to be in. Used to test screen states.
 enum FakeScenario { normal, empty, error }
 
-/// Sample data for Phase 2.2 and 2.3 and for guest mode. Dates are built from
-/// today, so the demo always has updates in the current week.
+/// In-memory data for Phases 2.2 and 2.3 and for guest mode. Changes live only
+/// while the app runs. Dates are built from today, so the demo always has
+/// updates in the current week.
 class FakeUpdatesRepository implements UpdatesRepository {
   FakeUpdatesRepository({this.scenario = FakeScenario.normal, DateTime? now})
-      : _updates = _buildSamples(now ?? DateTime.now());
+      : _updates = scenario == FakeScenario.normal
+            ? _buildSamples(now ?? DateTime.now())
+            : <ClassUpdate>[];
 
   final FakeScenario scenario;
   final List<ClassUpdate> _updates;
+  final StreamController<void> _changes = StreamController<void>.broadcast();
 
   static const _subjects = [
     'Database Systems',
@@ -23,19 +29,43 @@ class FakeUpdatesRepository implements UpdatesRepository {
     'Other',
   ];
 
+  void dispose() => _changes.close();
+
+  List<ClassUpdate> _snapshot() => List<ClassUpdate>.of(_updates);
+
   @override
   Stream<List<ClassUpdate>> watchUpdates() async* {
     await Future<void>.delayed(const Duration(milliseconds: 700));
     if (scenario == FakeScenario.error) {
       throw Exception('Fake error for testing');
     }
-    yield scenario == FakeScenario.empty
-        ? const <ClassUpdate>[]
-        : List<ClassUpdate>.of(_updates);
+    yield _snapshot();
+    await for (final _ in _changes.stream) {
+      yield _snapshot();
+    }
   }
 
   @override
   Future<List<String>> getSubjects() async => List<String>.of(_subjects);
+
+  @override
+  Future<void> saveUpdate(ClassUpdate update) async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    final index = _updates.indexWhere((u) => u.id == update.id);
+    if (index == -1) {
+      _updates.add(update);
+    } else {
+      _updates[index] = update;
+    }
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> deleteUpdate(String id) async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    _updates.removeWhere((u) => u.id == id);
+    _changes.add(null);
+  }
 
   static List<ClassUpdate> _buildSamples(DateTime now) {
     final monday = DateHelpers.startOfWeek(now);

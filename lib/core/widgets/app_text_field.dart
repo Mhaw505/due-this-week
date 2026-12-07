@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_colors.dart';
 
 /// Text field with the label above it, as in design/index.html.
-/// Reused by the sign-in form and, later, the add-update form.
+/// Used by the sign-in form and the add / edit form.
 class AppTextField extends StatelessWidget {
   const AppTextField({
     super.key,
@@ -13,9 +13,12 @@ class AppTextField extends StatelessWidget {
     this.helper,
     this.validator,
     this.obscureText = false,
+    this.readOnly = false,
+    this.maxLines = 1,
     this.keyboardType,
     this.textInputAction,
     this.onFieldSubmitted,
+    this.onTap,
     this.suffix,
   });
 
@@ -25,9 +28,12 @@ class AppTextField extends StatelessWidget {
   final String? helper;
   final FormFieldValidator<String>? validator;
   final bool obscureText;
+  final bool readOnly;
+  final int maxLines;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onFieldSubmitted;
+  final VoidCallback? onTap;
   final Widget? suffix;
 
   static OutlineInputBorder _border(Color color, [double width = 1]) {
@@ -56,9 +62,12 @@ class AppTextField extends StatelessWidget {
           controller: controller,
           validator: validator,
           obscureText: obscureText,
+          readOnly: readOnly,
+          maxLines: obscureText ? 1 : maxLines,
           keyboardType: keyboardType,
           textInputAction: textInputAction,
           onFieldSubmitted: onFieldSubmitted,
+          onTap: onTap,
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: const TextStyle(color: AppColors.textMuted),

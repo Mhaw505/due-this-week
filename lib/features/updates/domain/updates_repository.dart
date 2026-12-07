@@ -8,4 +8,10 @@ abstract class UpdatesRepository {
 
   /// The class's subject list.
   Future<List<String>> getSubjects();
+
+  /// Creates the update, or replaces the one with the same id.
+  /// Used for add, edit and "Undo delete".
+  Future<void> saveUpdate(ClassUpdate update);
+
+  Future<void> deleteUpdate(String id);
 }

@@ -5,8 +5,8 @@ import '../../features/auth/presentation/welcome_screen.dart';
 import '../../features/updates/presentation/details_screen.dart';
 import '../../features/updates/presentation/planner_screen.dart';
 import '../../features/updates/presentation/subjects_screen.dart';
+import '../../features/updates/presentation/update_form_screen.dart';
 import '../widgets/app_shell.dart';
-import '../widgets/placeholder_screen.dart';
 import 'app_routes.dart';
 
 export 'app_routes.dart';
@@ -43,10 +43,14 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) =>
           DetailsScreen(updateId: state.pathParameters['id']!),
     ),
-    // Temporary placeholder. Replaced in Phase 2.3.
     GoRoute(
       path: AppRoutes.add,
-      builder: (context, state) => const PlaceholderScreen(title: 'Add update'),
+      builder: (context, state) => const UpdateFormScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.editPattern,
+      builder: (context, state) =>
+          UpdateFormScreen(updateId: state.pathParameters['id']),
     ),
   ],
 );
