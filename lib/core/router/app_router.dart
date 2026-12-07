@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/presentation/auth_screen.dart';
 import '../../features/auth/presentation/welcome_screen.dart';
 import '../widgets/placeholder_screen.dart';
 
@@ -18,11 +19,11 @@ final GoRouter appRouter = GoRouter(
       path: AppRoutes.welcome,
       builder: (context, state) => const WelcomeScreen(),
     ),
-    // Temporary placeholders. Replaced in the next steps of Phase 2.
     GoRoute(
       path: AppRoutes.signIn,
-      builder: (context, state) => const PlaceholderScreen(title: 'Sign in'),
+      builder: (context, state) => const AuthScreen(),
     ),
+    // Temporary placeholder. Replaced in Phase 2.2.
     GoRoute(
       path: AppRoutes.planner,
       builder: (context, state) => const PlaceholderScreen(title: 'Planner'),
