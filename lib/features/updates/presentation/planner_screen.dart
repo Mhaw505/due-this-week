@@ -11,8 +11,10 @@ import '../../../core/widgets/async_states.dart';
 import '../../../core/widgets/responsive_center.dart';
 import '../../auth/presentation/require_sign_in.dart';
 import '../../auth/presentation/session_provider.dart';
+import '../../auth/presentation/widgets/account_avatar.dart';
 import '../domain/class_update.dart';
 import '../domain/update_filters.dart';
+import 'done_providers.dart';
 import 'updates_providers.dart';
 import 'widgets/planner_header.dart';
 import 'widgets/update_row.dart';
@@ -63,12 +65,19 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  AppStrings.plannerTitle,
-                  style: textTheme.headlineSmall?.copyWith(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w600,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        AppStrings.plannerTitle,
+                        style: textTheme.headlineSmall?.copyWith(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const AccountAvatar(),
+                  ],
                 ),
                 const SizedBox(height: 4),
                 WeekHeader(
@@ -148,6 +157,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
       );
     }
 
+    final done = ref.watch(doneIdsProvider);
     final today = DateTime.now();
     final groups = UpdateFilters.groupByDay(list);
     final textTheme = Theme.of(context).textTheme;
@@ -174,6 +184,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
               padding: const EdgeInsets.only(bottom: 8),
               child: UpdateRow(
                 update: update,
+                isDone: done.contains(update.id),
                 onTap: () => context.push(AppRoutes.details(update.id)),
               ),
             ),

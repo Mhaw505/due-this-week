@@ -126,4 +126,15 @@ class AppStrings {
   static const guestSheetMessage =
       'Only signed-in classmates can post to the shared planner.';
   static const notNow = 'Not now';
+
+  // Account
+  static const account = 'Account';
+  static const signOut = 'Sign out';
+  static const guestName = 'Guest';
+  static const signedIn = 'Signed in';
+  static const browsingDemo = 'Browsing demo data';
+
+  // Mark as done (this device only)
+  static const markDone = 'Mark as done';
+  static const markNotDone = 'Mark as not done';
 }

@@ -10,6 +10,7 @@ import '../../../core/widgets/async_states.dart';
 import '../../../core/widgets/responsive_center.dart';
 import '../../auth/presentation/session_provider.dart';
 import '../domain/class_update.dart';
+import 'done_providers.dart';
 import 'updates_providers.dart';
 import 'widgets/update_row.dart';
 
@@ -137,16 +138,17 @@ Future<void> _confirmDelete(
   );
 }
 
-class _DetailsBody extends StatelessWidget {
+class _DetailsBody extends ConsumerWidget {
   const _DetailsBody({required this.update});
 
   final ClassUpdate update;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
     final details = update.details;
     final source = update.source;
+    final isDone = ref.watch(doneIdsProvider).contains(update.id);
 
     final rows = <Widget>[
       _InfoRow(
@@ -212,6 +214,19 @@ class _DetailsBody extends StatelessWidget {
                   ),
                 ],
               ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          OutlinedButton.icon(
+            onPressed: () =>
+                ref.read(doneIdsProvider.notifier).toggle(update.id),
+            icon: Icon(isDone ? Icons.check_circle : Icons.check_circle_outline),
+            label: Text(isDone ? AppStrings.markNotDone : AppStrings.markDone),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+              shape: const StadiumBorder(),
+              foregroundColor: AppColors.primary,
+              side: const BorderSide(color: AppColors.divider),
             ),
           ),
         ],

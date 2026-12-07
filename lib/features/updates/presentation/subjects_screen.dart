@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/date_helpers.dart';
 import '../../../core/widgets/async_states.dart';
 import '../../../core/widgets/responsive_center.dart';
+import '../../auth/presentation/widgets/account_avatar.dart';
 import '../domain/update_filters.dart';
 import 'updates_providers.dart';
 
@@ -37,12 +38,19 @@ class SubjectsScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  AppStrings.subjectsTitle,
-                  style: textTheme.headlineSmall?.copyWith(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w600,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        AppStrings.subjectsTitle,
+                        style: textTheme.headlineSmall?.copyWith(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const AccountAvatar(),
+                  ],
                 ),
                 const SizedBox(height: 2),
                 Text(

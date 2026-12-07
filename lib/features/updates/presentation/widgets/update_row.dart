@@ -39,10 +39,16 @@ class TypeChip extends StatelessWidget {
 
 /// One update in the planner list.
 class UpdateRow extends StatelessWidget {
-  const UpdateRow({super.key, required this.update, required this.onTap});
+  const UpdateRow({
+    super.key,
+    required this.update,
+    required this.onTap,
+    this.isDone = false,
+  });
 
   final ClassUpdate update;
   final VoidCallback onTap;
+  final bool isDone;
 
   @override
   Widget build(BuildContext context) {
@@ -72,6 +78,8 @@ class UpdateRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
+                        decoration: isDone ? TextDecoration.lineThrough : null,
+                        color: isDone ? AppColors.textMuted : null,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -87,6 +95,14 @@ class UpdateRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
+              if (isDone) ...[
+                const Icon(
+                  Icons.check_circle,
+                  size: 20,
+                  color: AppColors.assignment,
+                ),
+                const SizedBox(width: 8),
+              ],
               TypeChip(type: update.type),
             ],
           ),
