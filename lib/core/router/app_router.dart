@@ -2,15 +2,14 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/auth_screen.dart';
 import '../../features/auth/presentation/welcome_screen.dart';
+import '../../features/updates/presentation/details_screen.dart';
+import '../../features/updates/presentation/planner_screen.dart';
+import '../../features/updates/presentation/subjects_screen.dart';
+import '../widgets/app_shell.dart';
 import '../widgets/placeholder_screen.dart';
+import 'app_routes.dart';
 
-class AppRoutes {
-  AppRoutes._();
-
-  static const welcome = '/welcome';
-  static const signIn = '/sign-in';
-  static const planner = '/planner';
-}
+export 'app_routes.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: AppRoutes.welcome,
@@ -23,10 +22,31 @@ final GoRouter appRouter = GoRouter(
       path: AppRoutes.signIn,
       builder: (context, state) => const AuthScreen(),
     ),
-    // Temporary placeholder. Replaced in Phase 2.2.
+    // Screens with the bottom navigation bar.
+    ShellRoute(
+      builder: (context, state, child) =>
+          AppShell(location: state.uri.path, child: child),
+      routes: [
+        GoRoute(
+          path: AppRoutes.planner,
+          builder: (context, state) => const PlannerScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.subjects,
+          builder: (context, state) => const SubjectsScreen(),
+        ),
+      ],
+    ),
+    // Full-screen pages pushed on top of the shell.
     GoRoute(
-      path: AppRoutes.planner,
-      builder: (context, state) => const PlaceholderScreen(title: 'Planner'),
+      path: AppRoutes.detailsPattern,
+      builder: (context, state) =>
+          DetailsScreen(updateId: state.pathParameters['id']!),
+    ),
+    // Temporary placeholder. Replaced in Phase 2.3.
+    GoRoute(
+      path: AppRoutes.add,
+      builder: (context, state) => const PlaceholderScreen(title: 'Add update'),
     ),
   ],
 );

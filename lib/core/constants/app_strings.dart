@@ -39,4 +39,35 @@ class AppStrings {
   static const passwordRequired = 'Enter a password';
   static const passwordTooShort = 'Use at least 6 characters';
   static const classCodeRequired = 'Enter your class code';
+
+  // Navigation
+  static const navPlanner = 'Planner';
+  static const navSubjects = 'Subjects';
+  static const addUpdate = 'Add update';
+
+  // Planner
+  static const plannerTitle = 'This week';
+  static const today = 'Today';
+  static const previousWeek = 'Previous week';
+  static const nextWeek = 'Next week';
+  static const filterAll = 'All';
+  static const subjectFilterPrefix = 'Subject';
+  static const emptyTitle = 'Nothing due this week';
+  static const emptyMessage = 'Spotted a quiz or deadline? Add it for your class.';
+  static const addAnUpdate = 'Add an update';
+  static const errorTitle = 'Could not load updates';
+  static const tryAgain = 'Try again';
+
+  // Subjects
+  static const subjectsTitle = 'Subjects';
+  static const noSubjects = 'No subjects set up yet';
+
+  // Details
+  static const dueLabel = 'Due';
+  static const detailsLabel = 'Details';
+  static const sourceLabel = 'Source';
+  static const addedByLabel = 'Added by';
+  static const notAvailableTitle = 'This update is no longer available';
+  static const notAvailableMessage = 'It may have been deleted.';
+  static const backToPlanner = 'Back to planner';
 }
