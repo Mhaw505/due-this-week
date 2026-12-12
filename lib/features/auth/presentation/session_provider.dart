@@ -1,23 +1,45 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/firebase_auth_repository.dart';
 import '../domain/app_user.dart';
+import '../domain/auth_repository.dart';
+
+final authRepositoryProvider =
+    Provider<AuthRepository>((ref) => FirebaseAuthRepository());
 
 /// Who is using the app. null means guest.
+/// Follows Firebase Authentication, so the student stays signed in
+/// when the app is closed and opened again.
 class SessionNotifier extends Notifier<AppUser?> {
   @override
-  AppUser? build() => null;
-
-  /// Demo sign-in. Phase 2.5 replaces this with Firebase Authentication.
-  /// The demo student owns the sample updates added by "Sara Ahmed".
-  void signInDemo({String? name}) {
-    final cleaned = name?.trim() ?? '';
-    state = AppUser(
-      uid: 'demo-sara',
-      name: cleaned.isEmpty ? 'Sara Ahmed' : cleaned,
-    );
+  AppUser? build() {
+    final repository = ref.watch(authRepositoryProvider);
+    final subscription = repository.userChanges().listen((user) => state = user);
+    ref.onDispose(subscription.cancel);
+    return repository.currentUser;
   }
 
-  void signOut() => state = null;
+  Future<void> signUp({
+    required String name,
+    required String email,
+    required String password,
+    required String classCode,
+  }) async {
+    state = await ref.read(authRepositoryProvider).signUp(
+          name: name,
+          email: email,
+          password: password,
+          classCode: classCode,
+        );
+  }
+
+  Future<void> signIn({required String email, required String password}) async {
+    state = await ref
+        .read(authRepositoryProvider)
+        .signIn(email: email, password: password);
+  }
+
+  Future<void> signOut() => ref.read(authRepositoryProvider).signOut();
 }
 
 final sessionProvider =

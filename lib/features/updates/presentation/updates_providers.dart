@@ -1,18 +1,23 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/date_helpers.dart';
+import '../../auth/presentation/session_provider.dart';
 import '../data/fake_updates_repository.dart';
+import '../data/firestore_updates_repository.dart';
 import '../domain/class_update.dart';
 import '../domain/update_filters.dart';
 import '../domain/updates_repository.dart';
 
-/// Phase 2.5: replace the fake repository with the Firestore one here.
-/// To test the other screen states, change `scenario` to
-/// FakeScenario.empty or FakeScenario.error.
+/// Guests see the demo data. Signed-in students see the real class data
+/// from Firestore.
 final updatesRepositoryProvider = Provider<UpdatesRepository>((ref) {
-  final repository = FakeUpdatesRepository(scenario: FakeScenario.normal);
-  ref.onDispose(repository.dispose);
-  return repository;
+  final user = ref.watch(sessionProvider);
+  if (user == null) {
+    final repository = FakeUpdatesRepository(scenario: FakeScenario.normal);
+    ref.onDispose(repository.dispose);
+    return repository;
+  }
+  return FirestoreUpdatesRepository();
 });
 
 final updatesStreamProvider = StreamProvider<List<ClassUpdate>>(

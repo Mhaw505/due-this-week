@@ -7,12 +7,12 @@ import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/responsive_center.dart';
+import '../domain/auth_repository.dart';
 import '../domain/auth_validators.dart';
 import 'session_provider.dart';
 import 'widgets/auth_mode_switch.dart';
 
 /// Screen 2 in design/index.html: sign in or create an account.
-/// UI only for now. Firebase Authentication is connected in Phase 2.5.
 class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({super.key});
 
@@ -30,6 +30,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   AuthMode _mode = AuthMode.createAccount;
   bool _obscurePassword = true;
   bool _submitted = false;
+  bool _loading = false;
 
   bool get _isCreate => _mode == AuthMode.createAccount;
 
@@ -59,18 +60,42 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     }
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     setState(() => _submitted = true);
     final isValid = _formKey.currentState?.validate() ?? false;
     if (!isValid) return;
 
     FocusScope.of(context).unfocus();
-    // Phase 2.5: call Firebase Authentication here.
-    // For now this signs in a demo student, so ownership can be tested.
-    ref.read(sessionProvider.notifier).signInDemo(
-          name: _isCreate ? _nameController.text.trim() : null,
+    final messenger = ScaffoldMessenger.of(context);
+    final session = ref.read(sessionProvider.notifier);
+    setState(() => _loading = true);
+    try {
+      if (_isCreate) {
+        await session.signUp(
+          name: _nameController.text.trim(),
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+          classCode: _classCodeController.text.trim(),
         );
-    context.go(AppRoutes.planner);
+      } else {
+        await session.signIn(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+        );
+      }
+      if (!mounted) return;
+      context.go(AppRoutes.planner);
+    } on AuthFailure catch (failure) {
+      if (!mounted) return;
+      setState(() => _loading = false);
+      messenger.showSnackBar(SnackBar(content: Text(failure.message)));
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _loading = false);
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Something went wrong. Please try again.')),
+      );
+    }
   }
 
   @override
@@ -175,10 +200,18 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   ],
                   const SizedBox(height: 22),
                   FilledButton(
-                    onPressed: _submit,
-                    child: Text(
-                      _isCreate ? AppStrings.createAccount : AppStrings.signIn,
-                    ),
+                    onPressed: _loading ? null : _submit,
+                    child: _loading
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(
+                            _isCreate
+                                ? AppStrings.createAccount
+                                : AppStrings.signIn,
+                          ),
                   ),
                 ],
               ),
