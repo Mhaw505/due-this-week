@@ -1,0 +1,52 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // True only for a signed-in student.
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Checks the data of an update being saved.
+    function validUpdate() {
+      let d = request.resource.data;
+      return d.title is string && d.title.size() > 0 && d.title.size() <= 120
+        && d.subject is string && d.subject.size() > 0
+        && d.type in ['quiz', 'assignment', 'presentation', 'notice']
+        && d.dueDate is timestamp
+        && d.createdAt is timestamp
+        && d.addedByName is string
+        && (!('details' in d) || d.details is string)
+        && (!('source' in d) || d.source is string);
+    }
+
+    // Class settings (subject list and class code): read only.
+    match /class/{doc} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /updates/{updateId} {
+      // Any signed-in classmate can see every update.
+      allow read: if signedIn();
+
+      // Add: the update must carry your own id as its owner.
+      allow create: if signedIn()
+        && request.resource.data.addedByUid == request.auth.uid
+        && validUpdate();
+
+      // Edit: only the owner, and the owner cannot be changed.
+      allow update: if signedIn()
+        && resource.data.addedByUid == request.auth.uid
+        && request.resource.data.addedByUid == request.auth.uid
+        && validUpdate();
+
+      // Delete: only the owner.
+      allow delete: if signedIn()
+        && resource.data.addedByUid == request.auth.uid;
+    }
+
+    // Everything else is closed.
+  }
+}
